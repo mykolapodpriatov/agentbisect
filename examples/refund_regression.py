@@ -12,11 +12,11 @@ the "refund policy" clause (a regression).
 
 from __future__ import annotations
 
+from agentbisect.adapter import RunnerAdapter
 from agentbisect.agent.fake import FakeAgent
-from agentbisect.capture import capture
 from agentbisect.driver import run_bisection
 from agentbisect.oracle import AssertionOracle
-from agentbisect.types import AgentConfig, Candidate, RunBundle, Trace
+from agentbisect.types import AgentConfig, Candidate, Trace
 
 
 def _config(prompt: str) -> AgentConfig:
@@ -45,17 +45,6 @@ def main() -> None:
         "You are support.",  # rev-4 bad
     ]
 
-    agent = FakeAgent()
-
-    # Capture the baseline (oldest, good) run for deterministic tool replay.
-    bundle: RunBundle = capture(
-        agent,
-        _config(prompt_revisions[0]),
-        lambda tool, args: f"{tool}-doc",
-        label="demo-baseline",
-    )
-    print(f"captured baseline: {bundle.trace.final_output}")
-
     # Build the candidate list: one per revision, overriding only the prompt.
     candidates = [
         Candidate(
@@ -66,6 +55,10 @@ def main() -> None:
         )
         for i, prompt in enumerate(prompt_revisions)
     ]
+
+    agent = RunnerAdapter(FakeAgent(), lambda tool, args: f"{tool}-doc")
+    bundle = agent.capture(candidates[0])
+    print(f"captured baseline: {bundle.trace.final_output}")
 
     # Oracle: GOOD iff the answer still reports the refund clause present.
     oracle = AssertionOracle(lambda trace, _b: trace.final_output == "refund=yes")
