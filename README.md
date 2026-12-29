@@ -180,7 +180,8 @@ CI runs lint + format + type-check + tests on Python 3.11, 3.12, and 3.13.
 - [x] LLM-judge / assertion oracle; prompt-git and model-list axes
 - [x] HTML culprit report (`report --html`)
 - [x] Parallel candidate evaluation (`bisect --workers N`)
-- [ ] Adapter to drive a real agent framework end-to-end
+- [x] [Candidate capture adapter](src/agentbisect/adapter.py) with an [offline refund example](examples/refund_regression.py)
+- [ ] Run an external framework end-to-end
 
 ## License
 
